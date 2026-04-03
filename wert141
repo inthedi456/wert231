@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>나만의 AI 행동계획 | 스마트 축산</title>
+    
+    <!-- 구글 폰트 적용 (Noto Sans KR) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2E7D32', 
+                        secondary: '#1565C0', 
+                        accent: '#F59E0B', 
+                        bgMain: '#f3f4f6',
+                    },
+                    fontFamily: { sans: ['Noto Sans KR', 'sans-serif'], }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: theme('colors.bgMain'); -webkit-tap-highlight-color: transparent; }
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+            padding-bottom: 90px;
+        }
+        .page.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: white; border-top: 1px solid #e5e7eb;
+            display: flex; justify-content: space-around;
+            padding: 0.5rem 0; z-index: 50;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            color: #9ca3af; font-size: 0.7rem; padding: 0.5rem; transition: color 0.2s; cursor: pointer;
+        }
+        .nav-item i { font-size: 1.2rem; margin-bottom: 0.2rem; }
+        .nav-item.active { color: #2E7D32; font-weight: 700; }
+
+        .clickable-text {
+            color: #1565C0; font-weight: bold; text-decoration: underline; text-underline-offset: 4px; decoration-color: rgba(21, 101, 192, 0.3); cursor: pointer;
+        }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(2px);
+            display: none; align-items: center; justify-content: center; z-index: 100;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-content {
+            background: white; width: 90%; max-width: 400px; border-radius: 1rem;
+            padding: 1.5rem; transform: scale(0.9); transition: transform 0.3s;
+            max-height: 80vh; overflow-y: auto;
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+
+        input[type="checkbox"] { width: 1.3em; height: 1.3em; accent-color: #2E7D32; cursor: pointer; }
+        .todo-item.completed { opacity: 0.5; }
+        .todo-item.completed .task-text { text-decoration: line-through; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-gradient-to-r from-primary to-secondary text-white py-6 px-4 shadow-md rounded-b-2xl sticky top-0 z-40">
+        <h1 class="text-xl font-bold text-center">나만의 AI 행동계획 로드맵</h1>
+        <p class="text-xs text-center mt-1 text-white/80">경상국립대 축산과학부 기반 포트폴리오</p>
+    </header>
+
+    <!-- [페이지 1] 홈 -->
+    <main id="page-home" class="page active px-4 py-6 max-w-2xl mx-auto">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-6 flex items-center gap-4">
+            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary text-2xl">
+                <i class="fa-solid fa-seedling"></i>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-800">축산과학부 신입생</h2>
+                <p class="text-sm text-gray-500">2026학번 | 목표: 130학점 이수</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-6 relative overflow-hidden">
+             <div class="absolute top-0 right-0 p-4 opacity-5 text-secondary">
+                 <i class="fa-solid fa-bullseye text-6xl"></i>
+             </div>
+            <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded font-bold mb-3 inline-block">Vision Statement</span>
+            <h2 class="text-xl font-bold text-gray-800 mb-2">스마트 축산 데이터 & AI 융합 전문가</h2>
+            <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                국가의 <span class="clickable-text" onclick="openModal('nationalAI')">인공지능 행동계획</span>에 발맞춰, 단순 사육을 넘어 <b>데이터 기반의 생산성 극대화 및 탄소 저감</b>을 이끄는 미래형 축산 인재가 되겠습니다. 
+            </p>
+        </div>
+
+        <h3 class="font-bold text-gray-700 mb-3 pl-2"><i class="fa-solid fa-link text-accent mr-2"></i>전공 심화 추천 자료 (클릭)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+             <a href="https://www.nongsaro.go.kr" target="_blank" rel="noopener noreferrer" class="block bg-white p-4 rounded-xl shadow-sm border border-gray-100 active:bg-gray-50 flex items-start gap-3 w-full" style="text-decoration: none;">
+                <div class="bg-green-100 p-3 rounded-lg text-primary">
+                    <i class="fa-solid fa-tractor text-xl"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm text-gray-800">농촌진흥청 농사로</h4>
+                    <p class="text-xs text-gray-500 mt-1">국내 최대 축산 기술 및 스마트팜 생육 데이터 포털</p>
+                </div>
+            </a>
+            
+             <a href="https://www.riss.kr" target="_blank" rel="noopener noreferrer" class="block bg-white p-4 rounded-xl shadow-sm border border-gray-100 active:bg-gray-50 flex items-start gap-3 w-full" style="text-decoration: none;">
+                <div class="bg-blue-100 p-3 rounded-lg text-secondary">
+                    <i class="fa-solid fa-magnifying-glass-chart text-xl"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm text-gray-800">RISS 학술연구정보</h4>
+                    <p class="text-xs text-gray-500 mt-1">'축산 인공지능', '가축 질병 예측' 최신 논문 검색</p>
+                </div>
+            </a>
+
+             <button type="button" onclick="openModal('curriculumDetail')" class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-100 active:bg-gray-50 text-left flex items-start gap-3 md:col-span-2">
+                <div class="bg-accent/10 p-3 rounded-lg text-accent">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm text-gray-800">축산생명학과 졸업 요건 분석표</h4>
+                    <p class="text-xs text-gray-500 mt-1">130학점 달성을 위한 전공(42), 필수교양(6), 교직 이수 체계도</p>
+                </div>
+            </button>
+        </div>
+    </main>
+
+    <!-- [페이지 2] 로드맵 -->
+    <main id="page-roadmap" class="page px-4 py-6 max-w-2xl mx-auto">
+        <div class="flex flex-col gap-2 mb-6">
+             <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                 <h2 class="text-xl font-bold text-gray-800 mb-1">4년 실천 로드맵</h2>
+                 <p class="text-sm text-gray-600 mb-2">총 130학점 이수 마스터플랜</p>
+                 <div class="flex gap-2">
+                     <button type="button" onclick="openModal('eduInfo')" class="text-xs bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full font-medium border border-indigo-100 flex items-center gap-1"><i class="fa-solid fa-chalkboard-user"></i> 교직이론 안내</button>
+                     <button type="button" onclick="openModal('aiPractice')" class="text-xs bg-green-50 text-green-700 px-3 py-1.5 rounded-full font-medium border border-green-100 flex items-center gap-1"><i class="fa-solid fa-laptop-code"></i> AI 역량 연계</button>
+                 </div>
+             </div>
+        </div>
+
+        <div class="space-y-5 relative">
+            <!-- 1학년 -->
+            <div class="bg-white rounded-xl p-5 border-l-4 border-primary shadow-sm relative overflow-hidden z-10">
+                <div class="flex justify-between items-center mb-3 border-b border-gray-100 pb-2">
+                    <h3 class="font-bold text-lg text-primary"><i class="fa-solid fa-1 mr-2"></i>학년 (기초/탐색)</h3>
+                    <span class="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full font-bold animate-pulse">현재 진행중</span>
+                </div>
+                <div class="space-y-4 mt-3">
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-book text-gray-400 mr-1"></i> 학업 (교양/전공기초)</h4>
+                        <ul class="text-sm text-gray-600 space-y-1.5 pl-5 list-disc marker:text-gray-300">
+                            <li><b class="text-gray-800">필수교양:</b> 대학영어 1, 2 이수 (총 4학점)</li>
+                            <li><b class="text-gray-800">역량/기초:</b> 컴퓨팅사고와 코딩 이수 (파이썬)</li>
+                            <li><b class="text-gray-800">교직(이론):</b> 교육학개론(2학점) 수강 시작</li>
+                        </ul>
+                    </div>
+                     <div>
+                        <h4 class="text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-rocket text-gray-400 mr-1"></i> AI 행동계획 (실천)</h4>
+                        <div class="bg-gray-50 p-3 rounded-lg text-xs border border-gray-100 text-gray-600">
+                            <b>🎯 핵심 미션:</b> '농사로' 포털에서 <span class="clickable-text" onclick="openModal('smartFarm')">스마트팜 환경 데이터</span> 검색 및 다운로드해보기.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2학년 -->
+            <div class="bg-white rounded-xl p-5 border-l-4 border-secondary shadow-sm z-10 relative">
+                <div class="flex justify-between items-center mb-3 border-b border-gray-100 pb-2">
+                     <h3 class="font-bold text-lg text-secondary"><i class="fa-solid fa-2 mr-2"></i>학년 (전공/응용)</h3>
+                </div>
+                <div class="space-y-4 mt-3">
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-microscope text-gray-400 mr-1"></i> 학업 (전공 진입)</h4>
+                        <ul class="text-sm text-gray-600 space-y-1.5 pl-5 list-disc marker:text-gray-300">
+                            <li><b class="text-gray-800">전공핵심:</b> 축산생명학과 전공 본격 진입 (동물영양학 등)</li>
+                            <li><b class="text-gray-800">교직(이론):</b> 교육심리, 교육사회 이수</li>
+                        </ul>
+                    </div>
+                     <div>
+                        <h4 class="text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-rocket text-gray-400 mr-1"></i> AI 행동계획 (실천)</h4>
+                         <div class="bg-gray-50 p-3 rounded-lg text-xs border border-gray-100 text-gray-600">
+                            국가 <b>'인공지능 행동계획'</b> 트렌드에 맞춰 전공 이론에 데이터를 접목한 미니 레포트 작성.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3학년 -->
+            <div class="bg-white rounded-xl p-5 border-l-4 border-indigo-500 shadow-sm z-10 relative">
+                 <div class="flex justify-between items-center mb-3 border-b border-gray-100 pb-2">
+                     <h3 class="font-bold text-lg text-indigo-500"><i class="fa-solid fa-3 mr-2"></i>학년 (심화/프로젝트)</h3>
+                </div>
+                 <div class="space-y-4 mt-3">
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-flask text-gray-400 mr-1"></i> 학업 (전공 심화)</h4>
+                        <ul class="text-sm text-gray-600 space-y-1.5 pl-5 list-disc marker:text-gray-300">
+                            <li><b class="text-gray-800">전공심화:</b> 데이터 기반 축사 환경 제어 등 수강</li>
+                            <li><b class="text-gray-800">교직(이론):</b> 교육과정, 교육방법 이수</li>
+                        </ul>
+                    </div>
+                     <div>
+                        <h4 class="text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-rocket text-gray-400 mr-1"></i> AI 행동계획 (실천)</h4>
+                         <div class="bg-gray-50 p-3 rounded-lg text-xs border border-gray-100 text-gray-600">
+                            교내 학술제에 <b>'RISS 참고 AI 가축 질병 예측 모델'</b> 출품하기.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4학년 -->
+            <div class="bg-white rounded-xl p-5 border-l-4 border-accent shadow-sm z-10 relative">
+                <div class="flex justify-between items-center mb-3 border-b border-gray-100 pb-2">
+                     <h3 class="font-bold text-lg text-accent"><i class="fa-solid fa-4 mr-2"></i>학년 (완성/현장)</h3>
+                </div>
+                <div class="space-y-4 mt-3">
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-award text-gray-400 mr-1"></i> 학업 (졸업 요건 완성)</h4>
+                        <ul class="text-sm text-gray-600 space-y-1.5 pl-5 list-disc marker:text-gray-300">
+                            <li><b class="text-gray-800">학점점검:</b> 총 130학점 달성 최종 점검</li>
+                            <li><b class="text-gray-800">교직(실무):</b> 교육실습 및 현장실습 완료</li>
+                        </ul>
+                    </div>
+                     <div>
+                        <h4 class="text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-rocket text-gray-400 mr-1"></i> AI 행동계획 (실천)</h4>
+                         <div class="bg-gray-50 p-3 rounded-lg text-xs border border-gray-100 text-gray-600">
+                            애그리테크 현장 실습 및 <b>'스마트 축산 AI 융합 졸업 논문'</b> 완성.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 마무리 -->
+            <div class="flex flex-col items-center justify-center text-center mt-6 pb-16 z-0">
+                <div class="h-12 border-l-2 border-dashed border-gray-300 mb-4"></div>
+                <div class="w-16 h-16 bg-gradient-to-tr from-accent to-yellow-400 rounded-full flex items-center justify-center text-white text-3xl shadow-lg mb-3">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800">130학점 이수 및 졸업!</h3>
+            </div>
+        </div>
+    </main>
+
+    <!-- [페이지 3] 체크리스트 -->
+    <main id="page-checklist" class="page px-4 py-6 max-w-2xl mx-auto">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">데일리 실천 체크리스트</h2>
+        <p class="text-xs text-gray-500 mb-5">오늘 해야 할 목표를 관리하세요.</p>
+        
+        <div class="mb-4 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            <button type="button" onclick="addQuickTask('대학영어 단어 암기')" class="shrink-0 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-full transition">+ 영어단어</button>
+            <button type="button" onclick="addQuickTask('코딩 수업 내용 복습')" class="shrink-0 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-full transition">+ 코딩복습</button>
+            <button type="button" onclick="addQuickTask('농사로 포털 방문해보기')" class="shrink-0 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-full transition">+ 농사로 방문</button>
+        </div>
+
+        <div class="flex gap-2 mb-6 shadow-sm">
+            <input type="text" id="taskInput" onkeypress="handleKeyPress(event)" class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm transition" placeholder="목표를 입력하세요...">
+            <button type="button" onclick="addTask()" class="bg-primary text-white px-5 py-3 rounded-xl font-bold shadow-md active:bg-green-800 transition"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        
+        <ul id="todoList" class="space-y-3"></ul>
+        
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-10 text-gray-400 bg-white rounded-xl border border-dashed border-gray-300 mt-4">
+            <i class="fa-regular fa-calendar-check text-4xl mb-3 text-gray-300"></i>
+            <p class="text-sm">실천 목표가 없습니다.</p>
+        </div>
+    </main>
+
+    <!-- 네비게이션 -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="switchPage('page-home', this)">
+            <i class="fa-solid fa-house"></i>
+            <span>홈</span>
+        </div>
+        <div class="nav-item" onclick="switchPage('page-roadmap', this)">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>로드맵</span>
+        </div>
+        <div class="nav-item" onclick="switchPage('page-checklist', this)">
+            <i class="fa-solid fa-list-check"></i>
+            <span>체크리스트</span>
+        </div>
+    </nav>
+
+    <!-- 팝업 -->
+    <div id="customModal" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-start mb-4 border-b border-gray-100 pb-3">
+                <h3 id="modalTitle" class="text-lg font-bold text-primary flex items-center gap-2">제목</h3>
+                <button type="button" onclick="closeModal(null, true)" class="text-gray-400 p-1 hover:text-gray-600 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div id="modalBody" class="text-sm text-gray-600 space-y-3 leading-relaxed max-h-[50vh] overflow-y-auto pr-2">내용</div>
+            <button type="button" onclick="closeModal(null, true)" class="w-full mt-5 bg-primary text-white py-2.5 rounded-xl font-medium active:bg-green-800 transition shadow-sm">확인</button>
+        </div>
+    </div>
+
+    <script>
+        function switchPage(pageId, navElement) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            navElement.classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        const modalData = {
+            nationalAI: {
+                title: "국가 인공지능 행동계획",
+                body: `<p>정부 전략으로 농산업 등 전 산업의 AI 대전환이 핵심입니다. 스마트 축산 전문가의 수요가 급증할 것입니다.</p>`
+            },
+            curriculumDetail: {
+                title: "졸업 요건 분석",
+                body: `<p><b>총 130학점</b><br>전공(최소 42학점), 필수교양(대학영어 등), 교직이수 등을 계획적으로 수강해야 합니다.</p>`
+            },
+            eduInfo: {
+                title: "교직과정 이수 가이드",
+                body: `<p><b>교직이론(12학점 이상)</b>: 교육학개론, 교육심리 등<br><b>교육실습(4학점 이상)</b>: 학교현장실습 등<br>*졸업 130학점 안에 포함됩니다.</p>`
+            },
+            smartFarm: {
+                title: "데이터 활용 방안",
+                body: `<p>공공데이터포털, 농사로 등에서 데이터를 다운받아 파이썬으로 분석해보는 연습이 필요합니다.</p>`
+            },
+            aiPractice: {
+                title: "전공 속 AI 연계",
+                body: `<p>동물영양학 데이터나 질병 조기 탐지 데이터를 분석하는 등 전공과목에 AI를 적극 접목하세요.</p>`
+            }
+        };
+
+        const modal = document.getElementById('customModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+
+        function openModal(dataType) {
+            const data = modalData[dataType];
+            if(data) {
+                modalTitle.innerHTML = `<i class="fa-solid fa-circle-info text-sm mr-2 text-primary"></i> ${data.title}`;
+                modalBody.innerHTML = data.body;
+                modal.classList.add('active');
+            }
+        }
+
+        function closeModal(event, force = false) {
+            if(force || event.target === modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        let tasks = JSON.parse(localStorage.getItem('myAiPlanData')) || [
+            { text: "대학영어 1주차 단어 20개 암기", completed: false }
+        ];
+
+        const todoList = document.getElementById('todoList');
+        const taskInput = document.getElementById('taskInput');
+        const emptyState = document.getElementById('emptyState');
+
+        function renderTasks() {
+            todoList.innerHTML = '';
+            if (tasks.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+                
+                tasks.forEach((task, index) => {
+                    const li = document.createElement('li');
+                    li.className = `bg-white p-4 rounded-xl border ${task.completed ? 'border-gray-100 bg-gray-50' : 'border-gray-200 shadow-sm'} flex items-center justify-between`;
+                    
+                    li.innerHTML = `
+                        <label class="flex items-center gap-3 cursor-pointer flex-grow overflow-hidden pr-2">
+                            <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${index})">
+                            <span class="text-sm text-gray-700 truncate ${task.completed ? 'text-gray-400 line-through' : ''}">${task.text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>
+                        </label>
+                        <button type="button" onclick="deleteTask(event, ${index})" class="text-gray-300 hover:text-red-500 hover:bg-red-50 p-2 rounded-lg">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    `;
+                    todoList.appendChild(li);
+                });
+            }
+            localStorage.setItem('myAiPlanData', JSON.stringify(tasks));
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addTask();
+            }
+        }
+
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (text) {
+                tasks.unshift({ text: text, completed: false });
+                taskInput.value = '';
+                renderTasks();
+            } else {
+                taskInput.classList.add('border-red-500');
+                setTimeout(() => taskInput.classList.remove('border-red-500'), 500);
+            }
+        }
+        
+        function addQuickTask(text) {
+            tasks.unshift({ text: text, completed: false });
+            renderTasks();
+            
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "✓";
+            btn.classList.add('bg-green-100', 'text-green-700');
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.classList.remove('bg-green-100', 'text-green-700');
+            }, 1000);
+        }
+
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            renderTasks();
+        }
+
+        function deleteTask(event, index) {
+            event.stopPropagation();
+            tasks.splice(index, 1);
+            renderTasks();
+        }
+
+        document.head.insertAdjacentHTML("beforeend", `<style>.scrollbar-hide::-webkit-scrollbar { display: none; } .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }</style>`);
+        renderTasks();
+    </script>
+</body>
+</html>
